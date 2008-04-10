@@ -22,7 +22,7 @@ int main() {
     int loopLength = 100000000;  // Number of numbers to check for primality
     bool* isPrime = malloc((loopLength + 1) * sizeof(bool));
     if (isPrime == NULL) {
-        printf("Memória insuficiente.\n");
+        printf("Insufficient memory.\n");
         return 1;
     }
 
@@ -31,7 +31,7 @@ int main() {
 
     FILE* file = fopen("./docs/primes.txt", "w");
     if (file == NULL) {
-        printf("Não foi possível abrir o arquivo primes.txt\n");
+        printf("Could not open the file primes.txt\n");
         free(isPrime);
         return 1;
     }
