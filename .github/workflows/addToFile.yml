@@ -25,9 +25,4 @@ jobs:
     - name: run
       env:
         PRIMES_FILE_PATH: ./docs/test-pr.txt
-      run: |
-        for i in {1..3}
-        do
-          echo "Run $i"
-          timeout 2m time ./src/addToFile || exit 1
-        done
+      run: time ./src/addToFile
