@@ -3,32 +3,41 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Function to get the last number from the file
+// Function to get the last number from the file.
+// Returns 2 when the file does not exist or is empty, so the caller
+// can start appending primes from the beginning of the sequence.
 int getLastNumberFromFile(const char* filename) {
     FILE* file = fopen(filename, "r");
     if (file == NULL) {
-        return 2;  // If the file does not exist, return 2
+        return 2;
     }
 
-    int number;
-    while (fscanf(file, "%d", &number) == 1) {
-        // Read all the numbers from the file
+    int number = 2;
+    int value;
+    while (fscanf(file, "%d", &value) == 1) {
+        number = value;
+    }
+
+    if (ferror(file)) {
+        fclose(file);
+        return 2;
     }
 
     fclose(file);
     return number;
 }
 
-// Function to find all prime numbers up to a certain limit
-void sieveOfEratosthenes(int limit, bool* isPrime) {
-    for (int i = 0; i <= limit; i++) {
+// Function to find all prime numbers up to a certain limit using the
+// Sieve of Eratosthenes.
+void sieveOfEratosthenes(long long limit, bool* isPrime) {
+    for (long long i = 0; i <= limit; i++) {
         isPrime[i] = true;
     }
     isPrime[0] = isPrime[1] = false;
 
-    for (int p = 2; p * p <= limit; p++) {
+    for (long long p = 2; p * p <= limit; p++) {
         if (isPrime[p]) {
-            for (int i = p * p; i <= limit; i += p) {
+            for (long long i = p * p; i <= limit; i += p) {
                 isPrime[i] = false;
             }
         }
@@ -40,13 +49,14 @@ int main() {
     if (filename == NULL) {
         filename = "../docs/primes.txt";  // Default path if the environment variable is not set
     }
+
     int lastNumber = getLastNumberFromFile(filename);
-    int start = lastNumber + 2;   // Start from the next number after the last in the file
-    int loopLength = 1000000000;  // Number of numbers to check for primality
-    int limit = start + loopLength;
+    long long start = (long long)lastNumber + 1;
+    long long loopLength = 1000000000LL;  // Number of numbers to check for primality
+    long long limit = start + loopLength;
 
     // Allocate memory for the boolean array that indicates whether the number is prime
-    bool* isPrime = malloc((limit + 1) * sizeof(bool));
+    bool* isPrime = malloc((size_t)(limit + 1) * sizeof(bool));
     if (isPrime == NULL) {
         printf("Insufficient memory.\n");
         return 1;
@@ -64,9 +74,9 @@ int main() {
     }
 
     // Write the prime numbers to the file
-    for (int i = start; i <= limit; i++) {
+    for (long long i = start; i <= limit; i++) {
         if (isPrime[i]) {
-            fprintf(file, "%d\n", i);
+            fprintf(file, "%lld\n", i);
         }
     }
 
